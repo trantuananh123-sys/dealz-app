@@ -1,0 +1,49 @@
+header.admin-header
+  .admin-header-left
+    button.sider-toggle-btn#siderToggle(type="button")
+      i.fas.fa-bars
+    .admin-breadcrumb
+      a.breadcrumb-link(href=`${prefixAdmin}/dashboard`) Admin
+      if breadcrumbs && breadcrumbs.length > 0
+        each crumb in breadcrumbs
+          span.breadcrumb-sep &rsaquo;
+          if crumb.link
+            a.breadcrumb-link(href=crumb.link)= crumb.title
+          else
+            span.breadcrumb-current= crumb.title
+      else
+        span.breadcrumb-sep &rsaquo;
+        span.breadcrumb-current= pageTitle || "Dashboard"
+
+  .admin-header-right
+    button.btn-icon(type="button" title="Thông báo")
+      i.fas.fa-bell
+      span.notification-dot
+    button.btn-icon(type="button" title="Tin nhắn")
+      i.fas.fa-envelope
+
+    .admin-user-dropdown
+      .admin-user-toggle#userDropdownToggle
+        if user && user.avatar
+          img.admin-user-avatar(src=user.avatar alt=user.fullName)
+        else
+          .admin-avatar= user && user.fullName ? user.fullName.charAt(0).toUpperCase() : "A"
+        span.admin-user-name= user && user.fullName ? user.fullName : "Admin"
+        i.fas.fa-chevron-down.admin-user-arrow
+
+      .admin-user-menu#userDropdownMenu
+        .admin-user-info
+          if user && user.avatar
+            img.admin-user-avatar-lg(src=user.avatar alt=user.fullName)
+          else
+            .admin-avatar-lg= user && user.fullName ? user.fullName.charAt(0).toUpperCase() : "A"
+          .admin-user-details
+            .admin-user-fullname= user && user.fullName ? user.fullName : "Admin"
+            .admin-user-email= user && user.email ? user.email : ""
+        .admin-user-menu-divider
+        a.admin-user-menu-item(href=`${prefixAdmin}/profile`)
+          i.fas.fa-user-edit
+          span Thông tin cá nhân
+        a.admin-user-menu-item(href=`${prefixAdmin}/auth/logout`)
+          i.fas.fa-sign-out-alt
+          span Đăng xuất

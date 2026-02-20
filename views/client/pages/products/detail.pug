@@ -1,0 +1,100 @@
+extends ../../layouts/default
+
+block main
+  .product-detail-page
+    .container.py-4
+      //- Breadcrumb
+      nav.product-breadcrumb(aria-label="breadcrumb")
+        ol.breadcrumb
+          li.breadcrumb-item
+            a(href="/")
+              i.fas.fa-home.mr-1
+              | Trang chủ
+          li.breadcrumb-item
+            a(href="/products") Sản phẩm
+          li.breadcrumb-item.active= product.title
+
+      //- Product Detail Card
+      .product-detail-card
+        .row.no-gutters
+          //- Product Image
+          .col-lg-5.col-md-6
+            .product-detail-img-wrap
+              if product.thumbnail
+                img.product-detail-img(src=product.thumbnail alt=product.title)
+              else
+                .product-detail-no-img
+                  i.fas.fa-image.fa-4x
+                  p Chưa có ảnh
+
+              if product.discountPercentage && product.discountPercentage > 0
+                .product-detail-discount-badge
+                  | -#{product.discountPercentage}%
+
+          //- Product Info
+          .col-lg-7.col-md-6
+            .product-detail-info
+              h1.product-detail-title= product.title
+
+              //- Price
+              .product-detail-price-box
+                if product.discountPercentage && product.discountPercentage > 0
+                  - var discountedPrice = Math.round(product.price * (1 - product.discountPercentage / 100) / 1000) * 1000
+                  .product-detail-price-new= discountedPrice.toLocaleString() + ' ₫'
+                  .product-detail-price-old
+                    span.price-line-through= product.price.toLocaleString() + ' ₫'
+                    span.discount-text Tiết kiệm #{(product.price - discountedPrice).toLocaleString()} ₫
+                else
+                  .product-detail-price-new= product.price ? product.price.toLocaleString() + ' ₫' : 'Liên hệ'
+
+              //- Stock
+              .product-detail-stock
+                if product.stock > 10
+                  .stock-available
+                    i.fas.fa-check-circle.mr-2
+                    | Còn hàng (#{product.stock} sản phẩm)
+                else if product.stock > 0
+                  .stock-low
+                    i.fas.fa-exclamation-triangle.mr-2
+                    | Sắp hết (chỉ còn #{product.stock} sản phẩm)
+                else
+                  .stock-out
+                    i.fas.fa-times-circle.mr-2
+                    | Hết hàng
+
+              //- Divider
+              hr.product-detail-divider
+
+              //- Thêm vào giỏ hàng
+              if product.stock > 0
+                form.add-to-cart-form(action=`/cart/add/${product._id}` method="POST")
+                  .add-to-cart-section
+                    label.add-to-cart-label Số Lượng
+                    .quantity-control
+                      button.quantity-btn.quantity-minus(type="button") −
+                      input.quantity-input(type="number" name="quantity" value="1" min="1" max=product.stock)
+                      button.quantity-btn.quantity-plus(type="button") +
+                    span.stock-hint #{product.stock} sản phẩm có sẵn
+                  .add-to-cart-actions
+                    button.btn-add-to-cart(type="submit")
+                      i.fas.fa-cart-plus.mr-2
+                      | Thêm Vào Giỏ Hàng
+              else
+                .add-to-cart-actions
+                  button.btn-add-to-cart.disabled(disabled)
+                    i.fas.fa-ban.mr-2
+                    | Hết hàng
+
+              //- Description
+              if product.description
+                .product-detail-desc
+                  h5.desc-title
+                    i.fas.fa-align-left.mr-2
+                    | Mô tả sản phẩm
+                  .desc-text!= product.description
+
+              //- Actions
+              .product-detail-actions
+                a.btn-back-list(href="/products")
+                  i.fas.fa-arrow-left.mr-2
+                  | Quay lại danh sách

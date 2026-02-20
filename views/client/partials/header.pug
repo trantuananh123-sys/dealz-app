@@ -1,0 +1,54 @@
+include ../mixins/menu-category.pug
+
+nav.navbar.navbar-expand-lg.navbar-dark.shadow-sm
+  .container
+    a.navbar-brand.d-flex.align-items-center(href="/")
+      img(src="/images/logo.svg" alt="Logo" width="48" height="48")
+    button.navbar-toggler(type="button" data-toggle="collapse" data-target="#navbarNav")
+      span.navbar-toggler-icon
+    #navbarNav.collapse.navbar-collapse
+      //- Thanh tìm kiếm Shopee-style
+      form.navbar-search-form(action="/products" method="GET")
+        .navbar-search-wrap
+          input.navbar-search-input(type="text" name="keyword" placeholder="Tìm kiếm sản phẩm..." autocomplete="off")
+          button.navbar-search-btn(type="submit")
+            i.fas.fa-search
+
+      ul.navbar-nav.ml-auto
+        li.nav-item
+          a.nav-link(href="/")
+            i.fas.fa-home.mr-1
+            | Trang chủ
+
+        //- Menu Sản phẩm (Shopee-style mega dropdown)
+        +navShopeeMega("Sản phẩm", "fas fa-box", "/products", productCategories, "/products", "category")
+
+        //- Menu Bài viết (Shopee-style mega dropdown)
+        +navShopeeMega("Bài viết", "fas fa-newspaper", "/articles", articleCategories, "/articles", "category")
+
+        //- Mini Cart
+        li.nav-item
+          a.nav-link.mini-cart-link(href="/cart")
+            i.fas.fa-shopping-cart
+            span.mini-cart-badge#miniCartBadge= cartTotalQuantity || 0
+
+        //- User Auth
+        if clientUser
+          li.nav-item.dropdown.user-dropdown
+            a.nav-link.dropdown-toggle.user-dropdown-toggle(href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false")
+              i.fas.fa-user-circle.mr-1
+              span= clientUser.fullName
+            .dropdown-menu.dropdown-menu-right.user-dropdown-menu(aria-labelledby="userDropdown")
+              a.dropdown-item(href="/user/logout")
+                i.fas.fa-sign-out-alt.mr-2
+                | Đăng xuất
+        else
+          li.nav-item.auth-nav-item
+            a.nav-link(href="/user/login")
+              i.fas.fa-sign-in-alt.mr-1
+              | Đăng nhập
+          li.nav-item.auth-nav-item
+            a.nav-link.auth-register-link(href="/user/register")
+              i.fas.fa-user-plus.mr-1
+              | Đăng ký
+
